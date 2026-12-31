@@ -123,7 +123,7 @@
       color: rgba(255, 255, 255, 0.48);
     }
 
-    /* 四款车型切换胶囊 */
+    /* 三款车型切换胶囊 */
     .garage-tabs {
       display: flex;
       gap: 10px;
@@ -358,7 +358,7 @@
   </style>
 </head>
 <body>
-  <!-- 第一帧：四款车型选择界面 -->
+  <!-- 第一帧：三款车型选择界面 -->
   <section class="garage-overlay" id="garageOverlay">
     <div class="garage-header">
       <div class="garage-kicker">XIAOMI EV · 2027 NEW YEAR</div>
@@ -369,7 +369,6 @@
       <img class="garage-car-img active" data-car="su7" src="assets/su7.jpg" alt="SU7" />
       <img class="garage-car-img" data-car="yu7" src="assets/yu7.jpg" alt="YU7" />
       <img class="garage-car-img" data-car="pengcheng" src="assets/pengcheng.jpg?v=3" alt="澎程" />
-      <img class="garage-car-img" data-car="vgt" src="assets/vgt.jpg" alt="VGT" />
     </div>
 
     <div style="display:flex;flex-direction:column;align-items:center;">
@@ -381,8 +380,7 @@
       <div class="garage-tabs" id="garageTabs">
         <button class="garage-tab active" data-car="su7">SU7</button>
         <button class="garage-tab" data-car="yu7">YU7</button>
-        <button class="garage-tab" data-car="pengcheng">澎程</button>
-        <button class="garage-tab" data-car="vgt">VGT</button>
+        <button class="garage-tab" data-car="pengcheng">N90</button>
       </div>
 
       <button class="garage-enter-btn" id="garageEnterBtn">开启跨年星河 →</button>
@@ -553,14 +551,14 @@
       const nebulaClouds = [];
       let shootingStar = null;
 
-      // ==================== 四款真车素材配置（SU7 / YU7 / 澎程 / VGT） ====================
+      // ==================== 三款车型素材配置（SU7 / YU7 / N90） ====================
       const CAR_CATALOG = {
         su7:       { name: 'SU7',  desc: 'C 级高性能生态科技轿车', src: 'assets/su7.jpg',       plateY: 0.72, tailY: 0.48, scale: 1.00 },
         yu7:       { name: 'YU7',  desc: '豪华高性能纯电 SUV',     src: 'assets/yu7.jpg',       plateY: 0.68, tailY: 0.47, scale: 1.04 },
-        pengcheng: { name: '澎程', desc: '全尺寸豪华旗舰 SUV',     src: 'assets/pengcheng.jpg?v=3', plateY: 0.66, tailY: 0.45, scale: 1.12 },
-        vgt:       { name: 'VGT',  desc: 'Vision Gran Turismo',    src: 'assets/vgt.jpg',       plateY: 0.74, tailY: 0.56, scale: 1.08 }
+        pengcheng: { name: 'N90', desc: 'SKYNOMAD N90 旗舰车型', src: 'assets/pengcheng.jpg?v=3', plateY: 0.66, tailY: 0.45, scale: 1.12 }
       };
       let currentCarKey = localStorage.getItem('xiaomi_selected_car') || 'su7';
+      if (currentCarKey === 'vgt') currentCarKey = 'su7';
       const carImages = {};
       const featheredCarCanvases = {};
 
