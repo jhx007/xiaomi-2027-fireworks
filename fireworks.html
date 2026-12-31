@@ -606,7 +606,40 @@
         octx.fillRect(0, 0, off.width, off.height);
 
         featheredCarCanvases[key] = off;
+        paintCarImage(key);
       }
+
+      let selectedPaint = localStorage.getItem('xiaomi_body_paint') || '#B51F35';
+      const paintedCarCanvases = {};
+      const bodyZones = {
+        su7:[.17,.38,.83,.38,.88,.72,.78,.84,.22,.84,.12,.72],
+        yu7:[.15,.34,.85,.34,.90,.75,.80,.86,.20,.86,.10,.75],
+        pengcheng:[.13,.34,.87,.34,.92,.79,.82,.89,.18,.89,.08,.79]
+      };
+      const glassZones = {
+        su7:[.25,.27,.75,.27,.77,.48,.23,.48],
+        yu7:[.24,.25,.76,.25,.78,.48,.22,.48],
+        pengcheng:[.22,.24,.78,.24,.80,.49,.20,.49]
+      };
+      function inPolygon(x,y,p){let inside=false;for(let i=0,j=p.length-2;i<p.length;i+=2){const xi=p[i],yi=p[i+1],xj=p[j],yj=p[j+1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi+1e-9)+xi))inside=!inside;j=i;}return inside;}
+      function paintCarImage(key){
+        const base=featheredCarCanvases[key];if(!base)return;
+        const out=document.createElement('canvas');out.width=base.width;out.height=base.height;
+        const c=out.getContext('2d',{willReadFrequently:true});c.drawImage(base,0,0);
+        const frame=c.getImageData(0,0,out.width,out.height),d=frame.data;
+        const zone=bodyZones[key]||bodyZones.su7,glass=glassZones[key]||glassZones.su7;
+        const hex=selectedPaint.slice(1),target=[parseInt(hex.slice(0,2),16),parseInt(hex.slice(2,4),16),parseInt(hex.slice(4,6),16)];
+        for(let y=0;y<out.height;y++)for(let x=0;x<out.width;x++){
+          const nx=x/out.width,ny=y/out.height;if(!inPolygon(nx,ny,zone)||inPolygon(nx,ny,glass))continue;
+          const i=(y*out.width+x)*4,r=d[i],g=d[i+1],b=d[i+2],lum=.2126*r+.7152*g+.0722*b;
+          if(lum<34||lum>226||(r>g*1.30&&r>b*1.20))continue;
+          if(Math.max(r,g,b)-Math.min(r,g,b)>68)continue;
+          const k=.30+(lum/155)*.74,shine=Math.max(0,(lum-150)/105);
+          d[i]=Math.min(255,target[0]*k+r*shine*.22);d[i+1]=Math.min(255,target[1]*k+g*shine*.22);d[i+2]=Math.min(255,target[2]*k+b*shine*.22);
+        }
+        c.putImageData(frame,0,0);paintedCarCanvases[key]=out;
+      }
+      function setBodyPaint(hex){selectedPaint=hex;localStorage.setItem('xiaomi_body_paint',hex);document.querySelectorAll('.paint-swatch').forEach(b=>b.classList.toggle('active',b.dataset.paint.toLowerCase()===hex.toLowerCase()));const input=document.getElementById('customPaint');if(input)input.value=hex;Object.keys(featheredCarCanvases).forEach(paintCarImage);}
 
       Object.keys(CAR_CATALOG).forEach(k => {
         const img = new Image();
@@ -1126,7 +1159,7 @@
       // ==================== 真车高清暗夜棚拍车尾渲染（柔边羽化，无缝融入星夜） ====================
       function drawSU7Rear(t) {
         const cfg = CAR_CATALOG[currentCarKey] || CAR_CATALOG.su7;
-        const srcCanvas = featheredCarCanvases[currentCarKey];
+        const srcCanvas = paintedCarCanvases[currentCarKey] || featheredCarCanvases[currentCarKey];
         const img = carImages[currentCarKey];
         if (!srcCanvas || !img || !img.complete || img.naturalWidth === 0) return;
 
@@ -1621,6 +1654,9 @@
         garageImgs.forEach(img => img.classList.toggle('active', img.dataset.car === key));
       }
       selectGarageCar(currentCarKey);
+      setBodyPaint(selectedPaint);
+      document.querySelectorAll('.paint-swatch').forEach(btn=>btn.addEventListener('click',()=>setBodyPaint(btn.dataset.paint)));
+      document.getElementById('customPaint').addEventListener('input',e=>setBodyPaint(e.target.value));
 
       garageTabs.forEach(btn => {
         btn.addEventListener('click', () => selectGarageCar(btn.dataset.car));
