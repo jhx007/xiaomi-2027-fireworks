@@ -156,6 +156,12 @@
       box-shadow: 0 0 20px rgba(246, 213, 142, 0.15);
     }
 
+    .paint-picker{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:-8px 0 15px;padding:7px 12px;border:1px solid rgba(255,255,255,.10);border-radius:999px;background:rgba(255,255,255,.035);backdrop-filter:blur(12px)}
+    .paint-label{font-size:11px;letter-spacing:.12em;color:rgba(255,255,255,.55);margin-right:3px}
+    .paint-swatch{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:var(--paint);box-shadow:0 1px 7px #0008;cursor:pointer}
+    .paint-swatch.active{outline:2px solid #f6d58e;outline-offset:3px}
+    .paint-custom{display:flex;align-items:center;gap:5px;font-size:10px;color:#ddd;cursor:pointer}
+    .paint-custom input{width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer}
     .garage-enter-btn {
       padding: 12px 42px;
       border-radius: 999px;
@@ -177,6 +183,7 @@
     }
 
     @media (max-width: 640px) {
+      .paint-picker{gap:7px;margin:0 0 10px;padding:6px 9px}.paint-swatch{width:18px;height:18px}
       .garage-tab { padding: 7px 14px; font-size: 12px; letter-spacing: 0.08em; }
       .garage-enter-btn { padding: 10px 30px; font-size: 12.5px; }
     }
@@ -383,6 +390,16 @@
         <button class="garage-tab" data-car="pengcheng">N90</button>
       </div>
 
+      <div class="paint-picker" id="paintPicker">
+        <span class="paint-label">车身颜色</span>
+        <button class="paint-swatch active" data-paint="#B51F35" title="车厘子红" style="--paint:#B51F35"></button>
+        <button class="paint-swatch" data-paint="#315D86" title="海湾蓝" style="--paint:#315D86"></button>
+        <button class="paint-swatch" data-paint="#8B9098" title="雅灰" style="--paint:#8B9098"></button>
+        <button class="paint-swatch" data-paint="#E6E4DE" title="珍珠白" style="--paint:#E6E4DE"></button>
+        <button class="paint-swatch" data-paint="#24272D" title="曜石黑" style="--paint:#24272D"></button>
+        <button class="paint-swatch" data-paint="#68745B" title="橄榄绿" style="--paint:#68745B"></button>
+        <label class="paint-custom">自定义<input id="customPaint" type="color" value="#B51F35"></label>
+      </div>
       <button class="garage-enter-btn" id="garageEnterBtn">开启跨年星河 →</button>
     </div>
   </section>
